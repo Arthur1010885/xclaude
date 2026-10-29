@@ -47,7 +47,7 @@ locais:
 
 - **Setup automático** — `xclaude setup` (ou simplesmente abrir o xclaude pela primeira vez) detecta, baixa e instala o Ollama na pasta do usuário, **sem root**, sobe o servidor e baixa o modelo ideal para a sua RAM. Tudo com barra de progresso.
 - **Conversa com ferramentas** — lê, escreve e edita arquivos, lista diretórios, busca com `glob` e `grep`, roda comandos de shell e baixa páginas web.
-- **Skills** — habilidades em markdown (`SKILL.md`) que o modelo carrega sob demanda. Já vêm 9 prontas: `code-review`, `debug`, `tests`, `commit`, `docs`, `explain`, `perf`, `security`, `plan`.
+- **Skills** — habilidades em markdown (`SKILL.md`) que o modelo carrega sob demanda. Já vêm **29 prontas**, no espírito das skills do Claude Code (veja a [tabela abaixo](#skills-embutidas)).
 - **Gestão de tokens** — contagem em tempo real, barra de contexto, compactação automática do histórico quando a janela aperta.
 - **Permissões** — três modos (`ask`, `auto`, `yolo`), diff colorido antes de qualquer edição, lista de ferramentas sempre liberadas e `undo` de qualquer alteração.
 - **Sessões** — cada conversa é salva em `~/.xclaude/sessions`; retome com `--continue`, `--resume <id>` ou `/resume`.
@@ -176,6 +176,20 @@ xclaude skills list
 xclaude skills new revisao-de-pr "checklist para revisar pull requests"
 xclaude skills show code-review
 ```
+
+### Skills embutidas
+
+**Desenvolvimento** — `write-plan` (planeja antes de codar), `tdd` (red-green-refactor),
+`root-cause` (caça à causa raiz), `refactor` (refatoração segura), `debug`, `tests`, `code-review`,
+`perf`, `security`, `explain`, `docs`, `onboard` (entender repositório novo).
+
+**Entrega** — `commit`, `pr` (preparar/revisar pull request), `git-workflow` (rebase, conflito,
+recuperação), `ci-fix` (build quebrado), `release-notes` (changelog), `plan`.
+
+**Construção** — `api-design`, `sql`, `docker`, `webapp-testing`, `mcp-builder` (servidor MCP),
+`artifacts` (HTML/dashboard/pôster), `skill-creator` (criar novas skills).
+
+**Documentos** — `docx`, `xlsx`, `pptx`, `pdf` (criar, extrair, converter, preencher).
 
 ## Tokens e contexto
 
