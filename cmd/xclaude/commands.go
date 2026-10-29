@@ -92,6 +92,12 @@ func handleCommand(app *App, line string) bool {
 	case "mode", "modo", "permissions":
 		cmdMode(app, arg)
 
+	case "full", "yolo", "total":
+		cmdFull(app, arg)
+
+	case "normal", "padrao", "padrão":
+		cmdFull(app, "off")
+
 	case "doctor":
 		runDoctor()
 
@@ -164,6 +170,7 @@ func printSlashHelp() {
 		{"/sessions", "conversas salvas"},
 		{"/resume <id>", "retoma uma conversa"},
 		{"/mode [ask|auto|yolo]", "nível de permissão das ferramentas"},
+		{"/full", "alterna: não pergunta nada ↔ pergunta antes de executar"},
 		{"/init", "cria o XCLAUDE.md do projeto"},
 		{"/memory", "mostra a memória do projeto"},
 		{"/config", "configuração atual e caminho do arquivo"},
@@ -398,11 +405,12 @@ func cmdMode(app *App, arg string) {
 	if arg == "" {
 		fmt.Println()
 		ui.Table([]string{"modo", "comportamento"}, [][]string{
-			{ui.Accent2("ask"), "pergunta antes de editar arquivos e rodar comandos (padrão)"},
+			{ui.Accent2("normal"), "pergunta antes de editar arquivos e rodar comandos (padrão)"},
 			{ui.Accent2("auto"), "edita sozinho, pergunta só em comandos de risco"},
-			{ui.Accent2("yolo"), "nunca pergunta — use com cuidado"},
+			{ui.Accent2("full"), "não pergunta nada — executa tudo direto"},
 		})
-		fmt.Println("\n  " + ui.Faint("atual: ") + ui.Paint(ui.HexText, string(app.Cfg.PermissionMode)))
+		fmt.Println("\n  " + ui.Faint("atual: ") + ui.Paint(ui.HexText, app.Cfg.ModeLabel()) +
+			ui.Faint("  ·  atalhos: /full e /normal"))
 		return
 	}
 	if err := app.Cfg.SetPermissionMode(arg); err != nil {
@@ -410,7 +418,36 @@ func cmdMode(app *App, arg string) {
 		return
 	}
 	_ = app.Cfg.Save()
-	ui.Note("modo de permissão: " + string(app.Cfg.PermissionMode))
+	ui.Note("modo de permissão: " + app.Cfg.ModeLabel())
+	if app.Cfg.PermissionMode == config.ModeYolo {
+		fmt.Println("  " + ui.Warn("full: não vou pedir permissão para nada — edições e comandos passam direto"))
+	}
+}
+
+// cmdFull alterna entre o modo full (não pergunta nada) e o normal (pergunta).
+func cmdFull(app *App, arg string) {
+	switch strings.ToLower(strings.TrimSpace(arg)) {
+	case "off", "no", "normal", "0":
+		app.Cfg.PermissionMode = config.ModeAsk
+	case "", "on", "yes", "sim", "1", "full":
+		if app.Cfg.PermissionMode == config.ModeYolo && arg == "" {
+			// sem argumento: alterna
+			app.Cfg.PermissionMode = config.ModeAsk
+		} else {
+			app.Cfg.PermissionMode = config.ModeYolo
+		}
+	default:
+		ui.Note("uso: /full (alterna)  ·  /full on  ·  /full off")
+		return
+	}
+	_ = app.Cfg.Save()
+	if app.Cfg.PermissionMode == config.ModeYolo {
+		fmt.Println("  " + ui.OK(ui.G("●", "*")) + " " + ui.Style(ui.HexText, true, "modo full") +
+			ui.Faint("  ·  nada de permissão: edito, executo e sigo"))
+	} else {
+		fmt.Println("  " + ui.OK(ui.G("●", "*")) + " " + ui.Style(ui.HexText, true, "modo normal") +
+			ui.Faint("  ·  pergunto antes de editar e executar"))
+	}
 }
 
 func cmdConfig(app *App) {

@@ -46,7 +46,7 @@ func Banner(info BannerInfo) string {
 		Faint("modelo   ") + Paint(HexText, model) + "   " + ready,
 		Faint("host     ") + Paint(HexText, info.Host),
 		Faint("pasta    ") + Paint(HexText, shortenPath(info.Cwd, 46)),
-		Faint("skills   ") + Paint(HexText, fmt.Sprintf("%d carregadas", info.Skills)) + "   " + Faint("modo ") + Paint(HexText, info.Mode),
+		Faint("skills   ") + Paint(HexText, fmt.Sprintf("%d carregadas", info.Skills)) + "   " + Faint("modo ") + modeTag(info.Mode),
 		"",
 		Faint("digite ") + Accent2("/help") + Faint(" para os comandos · ") + Accent2("Ctrl+D") + Faint(" para sair"),
 	}
@@ -71,6 +71,14 @@ func Banner(info BannerInfo) string {
 	b.WriteString("\n")
 	b.WriteString("  " + Faint(strings.Repeat("─", min(TermWidth()-4, 78))) + "\n")
 	return b.String()
+}
+
+// modeTag destaca o modo full, que não pede permissão para nada.
+func modeTag(mode string) string {
+	if mode == "full" || mode == "yolo" {
+		return Style(HexRed, true, G("◆ full", "* full"))
+	}
+	return Paint(HexText, mode)
 }
 
 func shortenPath(p string, max int) string {

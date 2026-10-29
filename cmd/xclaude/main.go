@@ -71,7 +71,9 @@ func main() {
 		hostFlag   = fs.String("host", "", "endereço do Ollama (padrão http://127.0.0.1:11434)")
 		contFlag   = fs.Bool("continue", false, "continua a última sessão")
 		resumeFlag = fs.String("resume", "", "retoma uma sessão pelo id")
-		yoloFlag   = fs.Bool("yolo", false, "não pedir permissão para nada")
+		yoloFlag   = fs.Bool("yolo", false, "não pedir permissão para nada (modo full)")
+		fullFlag   = fs.Bool("full", false, "igual a --yolo: executa tudo sem perguntar")
+		normalFlag = fs.Bool("normal", false, "pergunta antes de editar e executar (padrão)")
 		autoFlag   = fs.Bool("auto", false, "aceitar edições automaticamente, confirmar só comandos de risco")
 		setupFlag  = fs.Bool("setup", false, "roda o setup automático (instala Ollama e baixa o modelo) antes de começar")
 		noSetup    = fs.Bool("no-setup", false, "não roda o setup automático nem que o Ollama esteja fora do ar")
@@ -103,8 +105,11 @@ func main() {
 		cfg.Host = *hostFlag
 		cfg.Normalize()
 	}
-	if *yoloFlag {
+	if *yoloFlag || *fullFlag {
 		cfg.PermissionMode = config.ModeYolo
+	}
+	if *normalFlag {
+		cfg.PermissionMode = config.ModeAsk
 	}
 	if *autoFlag {
 		cfg.PermissionMode = config.ModeAuto
@@ -278,7 +283,7 @@ func runInteractive(app *App, opts runOptions) {
 		Host:    app.Cfg.Host,
 		Cwd:     app.Env.Cwd,
 		Skills:  len(app.Skills.Skills),
-		Mode:    string(app.Cfg.PermissionMode),
+		Mode:    app.Cfg.ModeLabel(),
 		Ready:   app.Ready,
 	}))
 	if !app.Ready {
@@ -386,7 +391,8 @@ func printHelp() {
     -m, --model <nome>           modelo Ollama a usar
         --host <url>             endereço do Ollama (padrão 127.0.0.1:11434)
         --auto                   aceita edições, confirma só comandos de risco
-        --yolo                   não pede permissão para nada
+        --full, --yolo           não pede permissão para nada (modo full)
+        --normal                 pergunta antes de editar e executar
         --setup                  força o setup automático antes de começar
         --no-setup               não tenta instalar nada
         --no-color               desliga cores

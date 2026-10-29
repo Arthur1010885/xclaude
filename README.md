@@ -49,7 +49,7 @@ locais:
 - **Conversa com ferramentas** — lê, escreve e edita arquivos, lista diretórios, busca com `glob` e `grep`, roda comandos de shell e baixa páginas web.
 - **Skills** — habilidades em markdown (`SKILL.md`) que o modelo carrega sob demanda. Já vêm **33 prontas**, no espírito das skills do Claude Code (veja a [tabela abaixo](#skills-embutidas)).
 - **Gestão de tokens** — contagem em tempo real, barra de contexto, compactação automática do histórico quando a janela aperta.
-- **Permissões** — três modos (`ask`, `auto`, `yolo`), diff colorido antes de qualquer edição, lista de ferramentas sempre liberadas e `undo` de qualquer alteração.
+- **Permissões** — dois jeitos de trabalhar: **normal** (pergunta antes de editar e executar) ou **full** (não pergunta nada, vai direto), com o modo `auto` no meio do caminho. Diff com número de linha antes de qualquer edição, lista de ferramentas sempre liberadas e `undo` de qualquer alteração.
 - **Sessões** — cada conversa é salva em `~/.xclaude/sessions`; retome com `--continue`, `--resume <id>` ou `/resume`.
 - **Memória do projeto** — o `XCLAUDE.md` na raiz é lido em toda sessão (crie com `xclaude init`).
 - **Modo script** — `xclaude -p "resuma o diff"` imprime a resposta e sai, ideal para pipes e CI.
@@ -127,7 +127,8 @@ xclaude -p "..." < arquivo   modo script (pipe)
 xclaude --continue           retoma a última conversa
 xclaude --resume 20261029    retoma pelo id
 xclaude --auto               aceita edições, confirma só comandos de risco
-xclaude --yolo               não pede permissão para nada
+xclaude --full               modo full: não pergunta nada (mesmo que --yolo)
+xclaude --normal             volta a perguntar antes de editar e executar
 ```
 
 ### Comandos dentro da sessão
@@ -143,7 +144,8 @@ xclaude --yolo               não pede permissão para nada
 | `/undo` | desfaz a última alteração de arquivo |
 | `/diff` | diff do git colorido |
 | `/sessions`, `/resume <id>` | conversas salvas |
-| `/mode [ask\|auto\|yolo]` | nível de permissão |
+| `/mode [normal\|auto\|full]` | nível de permissão |
+| `/full`, `/normal` | alterna entre não perguntar nada e perguntar tudo |
 | `/init`, `/memory` | cria e mostra o `XCLAUDE.md` |
 | `/chat new [pasta]` | conversa nova: escolhe a pasta e pede confiança nela |
 | `/chat list` | conversas salvas |
@@ -292,7 +294,7 @@ Dica para economizar processador: mantenha `num_thread` igual aos núcleos físi
 | `num_ctx` | janela de contexto; 16384 é um bom teto para modelos 3B |
 | `num_thread` | 0 = automático; defina igual aos núcleos físicos para poupar CPU |
 | `keep_alive` | por quanto tempo manter o modelo na memória entre perguntas |
-| `permission_mode` | `ask`, `auto` ou `yolo` |
+| `permission_mode` | `ask` (normal), `auto` ou `yolo` (full) |
 | `compact_at` | fração da janela que dispara a compactação automática |
 | `allow` / `deny` | listas de ferramentas sempre liberadas ou sempre bloqueadas |
 

@@ -218,12 +218,25 @@ func (c *Config) Save() error {
 
 // SetPermissionMode valida e aplica um modo de permissão.
 func (c *Config) SetPermissionMode(m string) error {
-	switch PermissionMode(m) {
-	case ModeAsk, ModeAuto, ModeYolo:
-		c.PermissionMode = PermissionMode(m)
-		return nil
+	switch strings.ToLower(strings.TrimSpace(m)) {
+	case "ask", "normal", "padrao", "padrão", "default", "perguntar":
+		c.PermissionMode = ModeAsk
+	case "auto", "automatico", "automático":
+		c.PermissionMode = ModeAuto
+	case "yolo", "full", "total", "completo", "livre":
+		c.PermissionMode = ModeYolo
+	default:
+		return fmt.Errorf("modo inválido %q (use full, normal ou auto)", m)
 	}
-	return fmt.Errorf("modo inválido %q (use ask, auto ou yolo)", m)
+	return nil
+}
+
+// ModeLabel devolve o nome amigável do modo para a interface.
+func (c *Config) ModeLabel() string {
+	if c.PermissionMode == ModeYolo {
+		return "full"
+	}
+	return string(c.PermissionMode)
 }
 
 // Allowed informa se uma ferramenta está na lista de auto-aprovação.
