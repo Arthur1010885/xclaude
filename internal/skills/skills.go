@@ -41,8 +41,17 @@ type Registry struct {
 	Skills []Skill
 }
 
-// Load carrega skills globais (~/.xclaude/skills) e do projeto (.xclaude/skills).
-func Load(globalDir, projectDir string) *Registry {
+// ProjectDir devolve a pasta de skills de um projeto.
+func ProjectDir(projectRoot string) string {
+	if projectRoot == "" {
+		return ""
+	}
+	return filepath.Join(projectRoot, ".xclaude", "skills")
+}
+
+// Load carrega skills globais (~/.xclaude/skills) e do projeto (<raiz>/.xclaude/skills).
+// O segundo parâmetro é a raiz do projeto, não a pasta de skills.
+func Load(globalDir, projectRoot string) *Registry {
 	r := &Registry{}
 	seen := map[string]bool{}
 	add := func(list []Skill) {
@@ -54,7 +63,7 @@ func Load(globalDir, projectDir string) *Registry {
 			r.Skills = append(r.Skills, s)
 		}
 	}
-	add(loadDir(projectDir, "projeto"))
+	add(loadDir(ProjectDir(projectRoot), "projeto"))
 	add(loadDir(globalDir, "global"))
 	sort.SliceStable(r.Skills, func(i, j int) bool { return r.Skills[i].Name < r.Skills[j].Name })
 	return r
