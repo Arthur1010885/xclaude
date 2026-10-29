@@ -34,6 +34,9 @@ func main() {
 	args := os.Args[1:]
 	if len(args) > 0 {
 		switch args[0] {
+		case "setup", "instalar", "install":
+			setupCmd(args[1:])
+			return
 		case "doctor":
 			runDoctor()
 			return
@@ -70,6 +73,8 @@ func main() {
 		resumeFlag = fs.String("resume", "", "retoma uma sessão pelo id")
 		yoloFlag   = fs.Bool("yolo", false, "não pedir permissão para nada")
 		autoFlag   = fs.Bool("auto", false, "aceitar edições automaticamente, confirmar só comandos de risco")
+		setupFlag  = fs.Bool("setup", false, "roda o setup automático (instala Ollama e baixa o modelo) antes de começar")
+		noSetup    = fs.Bool("no-setup", false, "não roda o setup automático nem que o Ollama esteja fora do ar")
 		noColor    = fs.Bool("no-color", false, "desliga cores")
 		verbose    = fs.Bool("verbose", false, "mostra detalhes de execução")
 	)
@@ -125,6 +130,8 @@ func main() {
 	ready := ping(ctx, client)
 	cancel()
 
+	ui.SetPalette(cfg.Theme)
+
 	// Escolha automática de modelo quando não houver configuração.
 	if cfg.Model == "" {
 		cfg.Model = autoModel(client, cfg)
@@ -176,6 +183,11 @@ func main() {
 
 	// Prompt via linha de comando: modo print.
 	words := fs.Args()
+	if len(words) > 0 && !ready {
+		fmt.Fprintln(os.Stderr, ui.Err("o Ollama não está respondendo em "+cfg.Host))
+		fmt.Fprintln(os.Stderr, ui.Faint("  rode `xclaude setup` para instalar e baixar um modelo automaticamente"))
+		os.Exit(1)
+	}
 	if len(words) > 0 {
 		runPrint(app, strings.Join(words, " "))
 		return
@@ -190,7 +202,13 @@ func main() {
 		return
 	}
 
-	runInteractive(app)
+	runInteractive(app, runOptions{ForceSetup: *setupFlag, NoSetup: *noSetup})
+}
+
+// runOptions controla o modo interativo.
+type runOptions struct {
+	ForceSetup bool
+	NoSetup    bool
 }
 
 // App agrupa o estado compartilhado da CLI.
@@ -236,7 +254,15 @@ func autoModel(client *ollama.Client, cfg *config.Config) string {
 }
 
 // runInteractive é o REPL principal.
-func runInteractive(app *App) {
+func runInteractive(app *App, opts runOptions) {
+	// Setup automático: instala o Ollama e baixa o modelo quando necessário.
+	if opts.ForceSetup || (!app.Ready && !opts.NoSetup) {
+		if !autoSetup(app, opts.ForceSetup) {
+			fmt.Println("  " + ui.Warn("seguindo sem o Ollama — nada vai responder até ele subir"))
+			fmt.Println()
+		}
+	}
+
 	fmt.Print(ui.Banner(ui.BannerInfo{
 		Version: app.Version,
 		Model:   app.Cfg.Model,
@@ -340,21 +366,25 @@ func printHelp() {
   xClaude — seu Claude Code local, rodando com Ollama
 
   USO
-    xclaude                      abre o modo interativo
+    xclaude                      abre o modo interativo (instala o Ollama e baixa o modelo se faltar)
     xclaude "pergunta"           executa uma tarefa e imprime a resposta
     xclaude -p "pergunta"        idem (ideal para scripts/pipe)
     xclaude --continue           retoma a última conversa
     xclaude --resume <id>        retoma uma conversa específica
+    xclaude setup                prepara tudo: instala o Ollama e baixa o modelo
 
   OPÇÕES
     -m, --model <nome>           modelo Ollama a usar
         --host <url>             endereço do Ollama (padrão 127.0.0.1:11434)
         --auto                   aceita edições, confirma só comandos de risco
         --yolo                   não pede permissão para nada
+        --setup                  força o setup automático antes de começar
+        --no-setup               não tenta instalar nada
         --no-color               desliga cores
         --verbose                mostra detalhes
 
   COMANDOS
+    xclaude setup [--model nome] [--force]   setup automático
     xclaude doctor               diagnóstico do ambiente
     xclaude models               modelos instalados e recomendados
     xclaude pull <modelo>        baixa um modelo

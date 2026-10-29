@@ -93,21 +93,57 @@ func (t *Theme) bg(hex string) string {
 
 const reset = "\x1b[0m"
 
-// Paleta.
-const (
-	HexAccent  = "#8B5CF6" // violeta
-	HexAccent2 = "#22D3EE" // ciano
-	HexPink    = "#F472B6"
-	HexGreen   = "#34D399"
-	HexYellow  = "#FBBF24"
-	HexRed     = "#F87171"
-	HexOrange  = "#FB923C"
-	HexText    = "#E5E7EB"
-	HexMuted   = "#9CA3AF"
-	HexDim     = "#6B7280"
-	HexFaint   = "#4B5563"
-	HexCodeBg  = "#1E1B2E"
+// Paleta. Os padrões são os tons do Claude (laranja + creme); a paleta
+// "aurora" (violeta/ciano) pode ser ativada com theme: "aurora" no config.
+var (
+	HexAccent      = "#D97757" // laranja Claude
+	HexAccent2     = "#F0B48F" // laranja claro
+	HexClaude      = "#D97757"
+	HexClaudeLight = "#F5C6A5"
+	HexCream       = "#F0EEE6"
+	HexPink        = "#E8A08A"
+	HexGreen       = "#7FB069"
+	HexYellow      = "#E8B44A"
+	HexRed         = "#E06C5B"
+	HexOrange      = "#E8956B"
+	HexText        = "#EDE9E3"
+	HexMuted       = "#A8A29A"
+	HexDim         = "#7A746C"
+	HexFaint       = "#565049"
+	HexCodeBg      = "#1F1B18"
 )
+
+// SetPalette troca a paleta ativa: "claude" (padrão) ou "aurora".
+func SetPalette(name string) {
+	switch strings.ToLower(strings.TrimSpace(name)) {
+	case "aurora", "violeta", "violet":
+		HexAccent, HexAccent2 = "#8B5CF6", "#22D3EE"
+		HexClaude, HexClaudeLight = "#8B5CF6", "#22D3EE"
+		HexPink = "#F472B6"
+		HexGreen = "#34D399"
+		HexYellow = "#FBBF24"
+		HexRed = "#F87171"
+		HexOrange = "#FB923C"
+		HexText = "#E5E7EB"
+		HexMuted = "#9CA3AF"
+		HexDim = "#6B7280"
+		HexFaint = "#4B5563"
+		HexCodeBg = "#1E1B2E"
+	default:
+		HexAccent, HexAccent2 = "#D97757", "#F0B48F"
+		HexClaude, HexClaudeLight = "#D97757", "#F5C6A5"
+		HexPink = "#E8A08A"
+		HexGreen = "#7FB069"
+		HexYellow = "#E8B44A"
+		HexRed = "#E06C5B"
+		HexOrange = "#E8956B"
+		HexText = "#EDE9E3"
+		HexMuted = "#A8A29A"
+		HexDim = "#7A746C"
+		HexFaint = "#565049"
+		HexCodeBg = "#1F1B18"
+	}
+}
 
 // Paint colore um texto com uma cor hex.
 func Paint(hex, s string) string {

@@ -72,8 +72,15 @@ func TotalRAMGB() int {
 	return 8
 }
 
-// Find procura um modelo no catálogo pelo nome (ignorando tag).
+// Find procura um modelo no catálogo. O nome exato (com tag) tem prioridade;
+// só depois cai para a comparação pela família do modelo.
 func Find(name string) (Entry, bool) {
+	name = strings.TrimSpace(name)
+	for _, e := range Catalog {
+		if e.Name == name {
+			return e, true
+		}
+	}
 	base := name
 	if i := strings.Index(base, ":"); i > 0 {
 		base = base[:i]

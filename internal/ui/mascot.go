@@ -1,55 +1,51 @@
 package ui
 
-import (
-	"strings"
-)
+import "strings"
 
-// Xico é o mascote do xClaude: uma criaturinha de terminal com antena de faísca.
+// Xico é o mascote do xClaude: uma faísca laranja (no espírito do Claude) com
+// antena, olhos e sorriso. A arte usa células de bloco para ficar nítida em
+// qualquer fonte monoespaçada; os glifos especiais são pintados à parte:
 //
-// A arte é desenhada em células de bloco para ficar nítida em qualquer fonte
-// monoespaçada. Os glifos especiais são pintados separadamente:
-//
-//	● ▬  olhos        ‿ ◡  boca        ✦ ✧ ✶  faísca da antena
+//	● ▬  olhos        ‿ ◡  boca        ✦ ✧ ✶  faíscas
+const mascotMouth = "#8C4A34"
+
 var mascotOpen = []string{
-	`        ✦`,
-	`        │`,
-	`    ▄▄▄▄▄▄▄▄▄`,
-	`  ▄█████████████▄`,
-	` █████████████████`,
-	`█████  ●     ●  █████`,
-	`█████           █████`,
-	`██████   ‿‿‿   ██████`,
-	` ▀█████████████████▀`,
-	`   ▀█████████████▀`,
-	`      ▀▀▀▀▀▀▀`,
+	`         ▄▄▄▄▄`,
+	`       ▄▄█████▄▄`,
+	`      ▄█████████▄`,
+	`  ▄▄▄▄██●█████●██▄▄▄▄`,
+	`▄▄███████████████████▄▄`,
+	`▀▀████████‿‿‿████████▀▀`,
+	`  ▀▀▀▀███████████▀▀▀▀`,
+	`      ▀█████████▀`,
+	`       ▀▀█████▀▀`,
+	`         ▀▀▀▀▀`,
 }
 
 var mascotBlink = []string{
-	`        ✧`,
-	`        │`,
-	`    ▄▄▄▄▄▄▄▄▄`,
-	`  ▄█████████████▄`,
-	` █████████████████`,
-	`█████  ▬     ▬  █████`,
-	`█████           █████`,
-	`██████   ‿‿‿   ██████`,
-	` ▀█████████████████▀`,
-	`   ▀█████████████▀`,
-	`      ▀▀▀▀▀▀▀`,
+	`         ▄▄▄▄▄`,
+	`       ▄▄█████▄▄`,
+	`      ▄█████████▄`,
+	`  ▄▄▄▄██▬█████▬██▄▄▄▄`,
+	`▄▄███████████████████▄▄`,
+	`▀▀████████‿‿‿████████▀▀`,
+	`  ▀▀▀▀███████████▀▀▀▀`,
+	`      ▀█████████▀`,
+	`       ▀▀█████▀▀`,
+	`         ▀▀▀▀▀`,
 }
 
 var mascotHappy = []string{
-	`      ✶   ✶`,
-	`        │`,
-	`    ▄▄▄▄▄▄▄▄▄`,
-	`  ▄█████████████▄`,
-	` █████████████████`,
-	`█████  ●     ●  █████`,
-	`█████           █████`,
-	`██████   ◡◡◡   ██████`,
-	` ▀█████████████████▀`,
-	`   ▀█████████████▀`,
-	`      ▀▀▀▀▀▀▀`,
+	`         ▄▄▄▄▄    ✦`,
+	`       ▄▄█████▄▄`,
+	`  ✦   ▄█████████▄`,
+	`  ▄▄▄▄██●█████●██▄▄▄▄`,
+	`▄▄███████████████████▄▄`,
+	`▀▀████████◡◡◡████████▀▀`,
+	`  ▀▀▀▀███████████▀▀▀▀`,
+	`      ▀█████████▀`,
+	`       ▀▀█████▀▀  ✦`,
+	`         ▀▀▀▀▀`,
 }
 
 // Mascot devolve a arte do mascote na expressão pedida.
@@ -87,7 +83,7 @@ func asciiArt(line string) string {
 }
 
 // MascotWidth é a largura visual da arte.
-func MascotWidth() int { return 21 }
+func MascotWidth() int { return 24 }
 
 // MascotHeight é a altura da arte.
 func MascotHeight() int { return len(mascotOpen) }
@@ -101,7 +97,7 @@ func renderMascotLine(line string, row, total int) string {
 	if total > 1 {
 		t = float64(row) / float64(total-1)
 	}
-	base := lerpHex(HexAccent, HexAccent2, t)
+	base := lerpHex(HexClaude, HexClaudeLight, t)
 	var b strings.Builder
 	var run []rune
 	flush := func() {
@@ -109,14 +105,14 @@ func renderMascotLine(line string, row, total int) string {
 			return
 		}
 		seg := string(run)
-		switch run[0] {
-		case '●', '▬':
-			b.WriteString("\x1b[1m" + T.fg("#FFFFFF") + seg + reset)
-		case '‿', '◡':
-			b.WriteString(T.fg(HexPink) + seg + reset)
-		case '✦', '✧', '✶':
+		switch classOf(run[0]) {
+		case 1: // olhos
+			b.WriteString("\x1b[1m" + T.fg(HexCream) + seg + reset)
+		case 2: // boca
+			b.WriteString(T.fg(mascotMouth) + seg + reset)
+		case 3: // faíscas
 			b.WriteString("\x1b[1m" + T.fg(HexYellow) + seg + reset)
-		case '│':
+		case 4: // antena
 			b.WriteString(T.fg(HexAccent2) + seg + reset)
 		default:
 			b.WriteString(T.fg(base) + seg + reset)
@@ -124,18 +120,6 @@ func renderMascotLine(line string, row, total int) string {
 		run = run[:0]
 	}
 	for _, r := range line {
-		if Compat {
-			switch r {
-			case '✦', '✧', '✶':
-				r = '+'
-			case '‿', '◡':
-				r = '_'
-			case '●', '▬':
-				r = 'O'
-			case '│':
-				r = '|'
-			}
-		}
 		if len(run) > 0 && classOf(r) != classOf(run[0]) {
 			flush()
 		}

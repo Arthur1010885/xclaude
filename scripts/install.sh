@@ -40,4 +40,4 @@ else
 fi
 
 echo "✓ xclaude instalado em $dir/$BIN"
-echo "  próximo passo: instale o Ollama (https://ollama.com) e rode 'xclaude doctor'"
+echo "  próximo passo: rode 'xclaude setup' — ele instala o Ollama e baixa o modelo pra você"

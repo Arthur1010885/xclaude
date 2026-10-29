@@ -1,24 +1,24 @@
 # xClaude
 
 ```
-        ✦
-        │
-    ▄▄▄▄▄▄▄▄▄
-  ▄█████████████▄
- █████████████████
-█████  ●     ●  █████
-█████           █████
-██████   ‿‿‿   ██████
- ▀█████████████████▀
-   ▀█████████████▀
-      ▀▀▀▀▀▀▀
+         ▄▄▄▄▄
+       ▄▄█████▄▄
+      ▄█████████▄
+  ▄▄▄▄██●█████●██▄▄▄▄
+▄▄███████████████████▄▄
+▀▀████████‿‿‿████████▀▀
+  ▀▀▀▀███████████▀▀▀▀
+      ▀█████████▀
+       ▀▀█████▀▀
+         ▀▀▀▀▀
 ```
 
 **Seu Claude Code local.** Um agente de programação para o terminal, escrito em Go, que roda
 modelos abertos no seu próprio computador via [Ollama](https://ollama.com). Sem nuvem, sem chave
 de API, sem telemetria — e sem precisar de GPU.
 
-O mascote é o **Xico**, que aparece na abertura, pisca enquanto você conversa e se despede no fim.
+O mascote é o **Xico**, uma faísca laranja que aparece na abertura, pisca enquanto você conversa e
+se despede no fim — na paleta do Claude (`#D97757`), com tema `aurora` disponível no config.
 
 ![Abertura do xClaude no terminal](assets/banner.png)
 
@@ -45,6 +45,7 @@ locais:
 
 ## O que ele faz
 
+- **Setup automático** — `xclaude setup` (ou simplesmente abrir o xclaude pela primeira vez) detecta, baixa e instala o Ollama na pasta do usuário, **sem root**, sobe o servidor e baixa o modelo ideal para a sua RAM. Tudo com barra de progresso.
 - **Conversa com ferramentas** — lê, escreve e edita arquivos, lista diretórios, busca com `glob` e `grep`, roda comandos de shell e baixa páginas web.
 - **Skills** — habilidades em markdown (`SKILL.md`) que o modelo carrega sob demanda. Já vêm 9 prontas: `code-review`, `debug`, `tests`, `commit`, `docs`, `explain`, `perf`, `security`, `plan`.
 - **Gestão de tokens** — contagem em tempo real, barra de contexto, compactação automática do histórico quando a janela aperta.
@@ -57,6 +58,9 @@ locais:
 ![Edição de arquivo com diff e confirmação](assets/demo.png)
 
 ## Instalação
+
+O xClaude cuida do resto sozinho: ao abrir pela primeira vez ele instala o Ollama e baixa um modelo
+se ainda não houver nenhum. Se preferir fazer antes, rode `xclaude setup`.
 
 ### Windows
 
@@ -87,6 +91,17 @@ Precisa apenas do Go 1.23 ou superior.
 ## Primeiro uso
 
 ```sh
+xclaude setup        # instala o Ollama, sobe o servidor e baixa o modelo recomendado
+xclaude              # abre o agente
+```
+
+O `setup` não pede senha: no Linux e no macOS ele baixa o pacote oficial para `~/.xclaude/ollama`, e
+no Windows usa o instalador oficial do Ollama. Se você já tem o Ollama instalado, ele é encontrado e
+reaproveitado. Para escolher outro modelo: `xclaude setup --model qwen2.5-coder:7b`.
+
+### Fazendo na mão
+
+```sh
 # 1. Instale o Ollama (https://ollama.com/download) e deixe o serviço rodando
 ollama serve
 
@@ -105,6 +120,7 @@ automaticamente o melhor modelo já instalado na sua máquina.
 ## Uso
 
 ```
+xclaude setup                prepara tudo: Ollama + modelo (sem root)
 xclaude                      abre o modo interativo
 xclaude "explique o main.go" executa e imprime a resposta
 xclaude -p "..." < arquivo   modo script (pipe)

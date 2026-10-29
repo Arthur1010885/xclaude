@@ -73,7 +73,7 @@ func Default() *Config {
 		ShowTokens:     true,
 		Allow:          []string{"read_file", "list_dir", "glob", "grep", "todo_write", "use_skill", "web_fetch"},
 		Deny:           []string{},
-		Theme:          "aurora",
+		Theme:          "claude",
 	}
 }
 

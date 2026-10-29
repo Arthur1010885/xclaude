@@ -109,9 +109,9 @@ func runDoctor() {
 
 	fmt.Println()
 	if verr != nil {
-		fmt.Println("  " + ui.Warn("próximo passo: instale o Ollama em https://ollama.com/download e rode `ollama serve`"))
+		fmt.Println("  " + ui.Warn("próximo passo: rode `xclaude setup` para instalar o Ollama e baixar um modelo automaticamente"))
 	} else if !ollama.HasModel(installed, cfg.Model) {
-		fmt.Println("  " + ui.Warn("próximo passo: xclaude pull "+models.Recommended().Name))
+		fmt.Println("  " + ui.Warn("próximo passo: xclaude setup  (ou xclaude pull "+models.Recommended().Name+")"))
 	} else {
 		fmt.Println("  " + ui.OK("tudo pronto.") + ui.Faint("  rode `xclaude` para começar."))
 	}

@@ -28,6 +28,14 @@ FG = (229, 231, 235)
 SGR = re.compile(r"\x1b\[([0-9;]*)m")
 OTHER_CSI = re.compile(r"\x1b\[[0-9;]*[A-NS-Ta-ln-su-z]")
 
+# Blocos são desenhados como retângulos para as células ficarem coladas,
+# exatamente como num terminal de verdade.
+BLOCKS = {
+    "█": (0, 0, 1.0),   # bloco cheio
+    "▀": (0, 0, 0.5),   # metade superior
+    "▄": (0, 0.5, 0.5), # metade inferior
+}
+
 
 def clean(text: str) -> str:
     text = text.replace("\r", "")
@@ -98,6 +106,9 @@ def render(raw_path: str, out_path: str, title: str, skip: int = 0, limit: int =
     lines = lines[skip:]
     if limit:
         lines = lines[:limit]
+    # o pty ecoa o que foi digitado: descarta as primeiras linhas sem cor
+    while lines and "\x1b" not in lines[0]:
+        lines.pop(0)
     while lines and lines[-1].strip() == "":
         lines.pop()
     while lines and ("$ " in lines[-1][:40] or lines[-1].startswith("ubuntu@")):
@@ -132,6 +143,12 @@ def render(raw_path: str, out_path: str, title: str, skip: int = 0, limit: int =
             for ch in text:
                 if ch == "\t":
                     x += cw * 4
+                    continue
+                if ch in BLOCKS:
+                    dx, dyf, hf = BLOCKS[ch]
+                    top = y + dyf * lh
+                    d.rectangle([x + dx, top, x + cw - 0.4, top + hf * lh], fill=fill)
+                    x += cw
                     continue
                 font = fonts.pick(ch, bold)
                 d.text((x, y), ch, font=font, fill=fill)
