@@ -46,6 +46,41 @@ type Config struct {
 	Allow          []string       `json:"allow"`
 	Deny           []string       `json:"deny"`
 	Theme          string         `json:"theme"`
+	TrustedDirs    []string       `json:"trusted_dirs"`
+}
+
+// IsTrusted diz se a pasta já foi aprovada pelo usuário.
+func (c *Config) IsTrusted(dir string) bool {
+	dir = filepath.Clean(dir)
+	for _, t := range c.TrustedDirs {
+		if filepath.Clean(t) == dir {
+			return true
+		}
+	}
+	return false
+}
+
+// Trust marca a pasta como confiável e persiste.
+func (c *Config) Trust(dir string) error {
+	dir = filepath.Clean(dir)
+	if c.IsTrusted(dir) {
+		return nil
+	}
+	c.TrustedDirs = append(c.TrustedDirs, dir)
+	return c.Save()
+}
+
+// Untrust remove a pasta da lista de confiáveis.
+func (c *Config) Untrust(dir string) error {
+	dir = filepath.Clean(dir)
+	out := c.TrustedDirs[:0]
+	for _, t := range c.TrustedDirs {
+		if filepath.Clean(t) != dir {
+			out = append(out, t)
+		}
+	}
+	c.TrustedDirs = out
+	return c.Save()
 }
 
 // Default devolve a configuração padrão, afinada para modelos pequenos em CPU.

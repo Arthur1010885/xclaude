@@ -112,10 +112,26 @@ func PrintDiff(a, b string, context int, maxLines int) {
 			removed++
 		}
 	}
-	fmt.Fprintf(os.Stdout, "  %s\n", Faint(fmt.Sprintf("+%d −%d linhas", added, removed)))
+	fmt.Fprintf(os.Stdout, "  %s %s\n", OK(fmt.Sprintf("+%d", added)), Err(fmt.Sprintf("−%d", removed))+" "+Faint("linhas"))
 
 	// Filtra contexto: mantém alterações e N linhas ao redor.
 	keep := make([]bool, len(lines))
+	nums := make([]int, len(lines))
+	oldNo, newNo := 1, 1
+	for i, l := range lines {
+		switch l.Kind {
+		case '-':
+			nums[i] = oldNo
+			oldNo++
+		case '+':
+			nums[i] = newNo
+			newNo++
+		default:
+			nums[i] = oldNo
+			oldNo++
+			newNo++
+		}
+	}
 	for i, l := range lines {
 		if l.Kind != ' ' {
 			for j := i - context; j <= i+context; j++ {
@@ -139,13 +155,14 @@ func PrintDiff(a, b string, context int, maxLines int) {
 			fmt.Fprintf(os.Stdout, "  %s\n", Faint("  ⋮ diff truncado"))
 			break
 		}
+		gutter := fmt.Sprintf("%4d ", nums[i])
 		switch l.Kind {
 		case '+':
-			fmt.Fprintf(os.Stdout, "  %s\n", Paint(HexGreen, "+ "+l.Text))
+			fmt.Fprintf(os.Stdout, "  %s %s\n", Faint(gutter), Paint(HexGreen, "+ "+l.Text))
 		case '-':
-			fmt.Fprintf(os.Stdout, "  %s\n", Paint(HexRed, "- "+l.Text))
+			fmt.Fprintf(os.Stdout, "  %s %s\n", Faint(gutter), Paint(HexRed, "- "+l.Text))
 		default:
-			fmt.Fprintf(os.Stdout, "  %s\n", Faint("  "+l.Text))
+			fmt.Fprintf(os.Stdout, "  %s %s\n", Faint(gutter), Faint("  "+l.Text))
 		}
 		printed++
 	}

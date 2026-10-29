@@ -47,7 +47,7 @@ locais:
 
 - **Setup automático** — `xclaude setup` (ou simplesmente abrir o xclaude pela primeira vez) detecta, baixa e instala o Ollama na pasta do usuário, **sem root**, sobe o servidor e baixa o modelo ideal para a sua RAM. Tudo com barra de progresso.
 - **Conversa com ferramentas** — lê, escreve e edita arquivos, lista diretórios, busca com `glob` e `grep`, roda comandos de shell e baixa páginas web.
-- **Skills** — habilidades em markdown (`SKILL.md`) que o modelo carrega sob demanda. Já vêm **29 prontas**, no espírito das skills do Claude Code (veja a [tabela abaixo](#skills-embutidas)).
+- **Skills** — habilidades em markdown (`SKILL.md`) que o modelo carrega sob demanda. Já vêm **33 prontas**, no espírito das skills do Claude Code (veja a [tabela abaixo](#skills-embutidas)).
 - **Gestão de tokens** — contagem em tempo real, barra de contexto, compactação automática do histórico quando a janela aperta.
 - **Permissões** — três modos (`ask`, `auto`, `yolo`), diff colorido antes de qualquer edição, lista de ferramentas sempre liberadas e `undo` de qualquer alteração.
 - **Sessões** — cada conversa é salva em `~/.xclaude/sessions`; retome com `--continue`, `--resume <id>` ou `/resume`.
@@ -145,8 +145,29 @@ xclaude --yolo               não pede permissão para nada
 | `/sessions`, `/resume <id>` | conversas salvas |
 | `/mode [ask\|auto\|yolo]` | nível de permissão |
 | `/init`, `/memory` | cria e mostra o `XCLAUDE.md` |
+| `/chat new [pasta]` | conversa nova: escolhe a pasta e pede confiança nela |
+| `/chat list` | conversas salvas |
+| `/trust [rm] <pasta>` | gerencia as pastas confiáveis |
+| `/adobe <pedido>` | After Effects, Premiere, Photoshop, Illustrator |
+| `/capcut <pedido>` | monta projeto do CapCut com timeline |
+| `/motion <pedido>` | motion graphics em código, renderiza MP4 |
 | `/doctor`, `/config`, `/tools` | diagnóstico e configuração |
 | `/exit` | sai |
+
+### Pasta confiável
+
+Na primeira vez que você abre o xClaude numa pasta, ele pergunta se pode confiar nos arquivos dali —
+como o Claude Code faz. A resposta fica salva em `~/.xclaude/config.json` (`trusted_dirs`), então a
+pergunta não volta. `/chat new` repete o fluxo para cada pasta nova: escolhe (ou aceita um caminho),
+pede confiança e abre uma conversa limpa ali, recarregando as skills do projeto.
+
+### Adobe, CapCut e motion
+
+`/adobe` e `/capcut` detectam os programas abertos, carregam a skill correspondente e geram em
+`./motion/` o que dá para aplicar sem clicar em menu: ExtendScript `.jsx` para After Effects,
+Photoshop e Illustrator, FCPXML para Premiere, e pasta de draft (`draft_content.json`) para o CapCut,
+com o comando de execução e o passo a passo. `/motion` faz motion graphics em código — HTML/canvas
+com `window.seek(frame)` e render por `ffmpeg` — sem After Effects.
 
 Termine uma linha com `\` para continuar em várias linhas. `Ctrl+C` interrompe a resposta atual sem
 sair da sessão.
@@ -188,6 +209,10 @@ recuperação), `ci-fix` (build quebrado), `release-notes` (changelog), `plan`.
 
 **Construção** — `api-design`, `sql`, `docker`, `webapp-testing`, `mcp-builder` (servidor MCP),
 `artifacts` (HTML/dashboard/pôster), `skill-creator` (criar novas skills).
+
+**Criação e mídia** — `motion-graphics` (animação em código + render ffmpeg), `adobe-suite`
+(ExtendScript para After Effects, Premiere, Photoshop e Illustrator), `capcut` (draft e timeline),
+`caveman` (resposta curta, economia de tokens).
 
 **Documentos** — `docx`, `xlsx`, `pptx`, `pdf` (criar, extrair, converter, preencher).
 

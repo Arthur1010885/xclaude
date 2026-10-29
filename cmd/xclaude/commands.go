@@ -119,6 +119,21 @@ func handleCommand(app *App, line string) bool {
 	case "cd":
 		cmdCd(app, arg)
 
+	case "chat", "novo", "new":
+		cmdChat(app, args)
+
+	case "trust", "confiar":
+		cmdTrust(app, args)
+
+	case "adobe", "ae", "premiere", "photoshop", "illustrator":
+		cmdBridge(app, "adobe", arg)
+
+	case "capcut", "jianying":
+		cmdBridge(app, "capcut", arg)
+
+	case "motion", "motiongraphics":
+		cmdBridge(app, "motion", arg)
+
 	case "memory", "memoria":
 		cmdMemory(app)
 
@@ -156,6 +171,12 @@ func printSlashHelp() {
 		{"/doctor", "diagnóstico do ambiente"},
 		{"/mascot", "o Xico em todas as expressões"},
 		{"/cd <pasta>", "muda o diretório de trabalho"},
+		{"/chat new [pasta]", "conversa nova: escolhe a pasta e pede confiança"},
+		{"/chat list", "conversas salvas"},
+		{"/trust [rm] <pasta>", "pastas confiáveis (sem argumento, lista)"},
+		{"/adobe <pedido>", "edita/animar em After Effects, Premiere, Photoshop"},
+		{"/capcut <pedido>", "monta projeto do CapCut com timeline"},
+		{"/motion <pedido>", "motion graphics em código, renderiza MP4"},
 		{"/exit", "sai"},
 	}
 	fmt.Println()

@@ -263,6 +263,15 @@ func runInteractive(app *App, opts runOptions) {
 		}
 	}
 
+	// Confiança na pasta, como o Claude Code: só pergunta uma vez por diretório.
+	if home, err := os.UserHomeDir(); err == nil && app.Env.Cwd != home && !app.Cfg.IsTrusted(app.Env.Cwd) {
+		if !askTrust(app, app.Env.Cwd) {
+			fmt.Println("  " + ui.Muted("sem confiança não mexo nos arquivos. Rode de novo em outra pasta ou use /trust <pasta>."))
+			return
+		}
+		fmt.Println()
+	}
+
 	fmt.Print(ui.Banner(ui.BannerInfo{
 		Version: app.Version,
 		Model:   app.Cfg.Model,
