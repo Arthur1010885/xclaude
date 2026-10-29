@@ -1,0 +1,15 @@
+# artefatos de build
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# binario gerado na raiz
+/xclaude
+
+# sistema e ambiente
+.DS_Store
+Thumbs.db
+.env
+*.log
