@@ -50,8 +50,12 @@ type Config struct {
 
 // Default devolve a configuração padrão, afinada para modelos pequenos em CPU.
 func Default() *Config {
+	host := "http://127.0.0.1:11434"
+	if v := os.Getenv("OLLAMA_HOST"); v != "" {
+		host = v
+	}
 	return &Config{
-		Host:           "http://127.0.0.1:11434",
+		Host:           host,
 		Model:          "",
 		Temperature:    0.2,
 		TopP:           0.9,

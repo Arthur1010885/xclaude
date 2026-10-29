@@ -34,9 +34,9 @@ func Banner(info BannerInfo) string {
 	if model == "" {
 		model = "nenhum (rode /model)"
 	}
-	ready := OK("● online")
+	ready := OK(G("● online", "* online"))
 	if !info.Ready {
-		ready = Err("● offline")
+		ready = Err(G("● offline", "* offline"))
 	}
 
 	right := []string{
@@ -96,6 +96,8 @@ func min(a, b int) int {
 
 var spinFrames = []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}
 
+var spinASCII = []string{"|", "/", "-", "\\"}
+
 // Spinner mostra atividade enquanto o modelo pensa.
 type Spinner struct {
 	mu    sync.Mutex
@@ -130,8 +132,12 @@ func StartSpinner(label string) *Spinner {
 				lbl := s.label
 				s.mu.Unlock()
 				el := time.Since(s.start).Seconds()
+				frames := spinFrames
+				if Compat {
+					frames = spinASCII
+				}
 				fmt.Fprintf(os.Stdout, "\r\x1b[2K  %s %s %s",
-					Accent(spinFrames[i%len(spinFrames)]),
+					Accent(frames[i%len(frames)]),
 					Muted(lbl),
 					Faint(fmt.Sprintf("%.1fs", el)))
 				i++
@@ -396,7 +402,7 @@ func ToolStart(name, summary string) {
 	if summary != "" {
 		label += " " + Faint("·") + " " + Paint(HexText, summary)
 	}
-	fmt.Fprintf(os.Stdout, "  %s %s\n", Accent("⏺"), label)
+	fmt.Fprintf(os.Stdout, "  %s %s\n", Accent(G("⏺", "●")), label)
 }
 
 // ToolResult mostra o resultado resumido de uma ferramenta.
@@ -406,9 +412,9 @@ func ToolResult(text string, ok bool, elapsed time.Duration) {
 	if len(lines) > max {
 		lines = append(lines[:max], Faint(fmt.Sprintf("… +%d linhas", len(lines)-max)))
 	}
-	icon := OK("⎿ ")
+	icon := OK("└ ")
 	if !ok {
-		icon = Err("⎿ ")
+		icon = Err("└ ")
 	}
 	for i, l := range lines {
 		if i == 0 {
@@ -429,7 +435,7 @@ func Note(msg string) {
 
 // Step imprime um título de etapa.
 func Step(msg string) {
-	fmt.Fprintf(os.Stdout, "\n  %s %s\n", Accent("▸"), Style(HexText, true, msg))
+	fmt.Fprintf(os.Stdout, "\n  %s %s\n", Accent(G("▸", ">")), Style(HexText, true, msg))
 }
 
 // --- Status ----------------------------------------------------------------
@@ -462,10 +468,10 @@ func StatusBar(s Stats) {
 	bar := Paint(barColor, tokens.Bar(s.CtxUsed, s.CtxMax, 10))
 
 	fmt.Fprintf(os.Stdout, "\n  %s %s   %s %s   %s %s   %s %s   %s %s %s\n",
-		Faint("⏱"), Paint(HexText, fmt.Sprintf("%.1fs", secs)),
-		Faint("⇣"), Paint(HexText, tokens.Format(s.InTokens)+" tok"),
-		Faint("⇡"), Paint(HexText, tokens.Format(s.OutTok)+" tok"),
-		Faint("⚡"), Paint(HexText, fmt.Sprintf("%.0f tok/s", rate)),
+		Faint(G("⏱", "tempo")), Paint(HexText, fmt.Sprintf("%.1fs", secs)),
+		Faint(G("⇣", "in")), Paint(HexText, tokens.Format(s.InTokens)+" tok"),
+		Faint(G("⇡", "out")), Paint(HexText, tokens.Format(s.OutTok)+" tok"),
+		Faint(G("⚡", "vel")), Paint(HexText, fmt.Sprintf("%.0f tok/s", rate)),
 		Faint("ctx"), bar,
 		Faint(fmt.Sprintf("%d%% · %s/%s", pct, tokens.Format(s.CtxUsed), tokens.Format(s.CtxMax))),
 	)
@@ -492,7 +498,7 @@ func (p *Prompt) Ask(hint string) (string, error) {
 			if hint != "" {
 				fmt.Fprint(p.Out, "  "+Faint(hint)+"\n")
 			}
-			fmt.Fprint(p.Out, Accent("❯ ")+" ")
+			fmt.Fprint(p.Out, Accent(G("❯ ", "> "))+" ")
 		} else {
 			fmt.Fprint(p.Out, Faint("… ")+" ")
 		}
@@ -543,7 +549,7 @@ func (p *Prompt) ConfirmChoice(question string) int {
 
 // Select mostra um menu numerado e devolve o índice escolhido.
 func (p *Prompt) Select(title string, options []string) int {
-	fmt.Fprintf(p.Out, "\n  %s %s\n", Accent("▸"), Style(HexText, true, title))
+	fmt.Fprintf(p.Out, "\n  %s %s\n", Accent(G("▸", ">")), Style(HexText, true, title))
 	for i, o := range options {
 		fmt.Fprintf(p.Out, "    %s %s\n", Accent(fmt.Sprintf("%d)", i+1)), Paint(HexText, o))
 	}

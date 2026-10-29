@@ -249,7 +249,7 @@ func cmdModels(app *App) {
 		for _, m := range installed {
 			mark := " "
 			if m.Name == app.Cfg.Model {
-				mark = ui.OK("●")
+				mark = ui.OK(ui.G("●", "*"))
 			}
 			rows = append(rows, []string{mark, ui.Paint(ui.HexText, m.Name), humanGB(m.Size), m.Details.ParameterSize, m.Details.QuantizationLevel})
 		}
@@ -262,7 +262,7 @@ func cmdModels(app *App) {
 	for _, e := range models.Catalog {
 		mark := " "
 		if e.Name == rec.Name {
-			mark = ui.Accent2("★")
+			mark = ui.Accent2(ui.G("★", "*"))
 		}
 		state := ui.Faint("não instalado")
 		if ollama.HasModel(installed, e.Name) {
@@ -305,7 +305,7 @@ func cmdSkill(app *App, name string) {
 		return
 	}
 	fmt.Println()
-	fmt.Println("  " + ui.Accent("▸ ") + ui.Style(ui.HexText, true, s.Name))
+	fmt.Println("  " + ui.Accent(ui.G("▸ ", "> ")) + ui.Style(ui.HexText, true, s.Name))
 	fmt.Println("  " + ui.Faint(s.Description))
 	fmt.Println("  " + ui.Faint(s.Path))
 	fmt.Println()
@@ -349,7 +349,7 @@ func cmdSessions(app *App) {
 	for _, s := range list {
 		mark := " "
 		if app.Session != nil && s.ID == app.Session.ID {
-			mark = ui.OK("●")
+			mark = ui.OK(ui.G("●", "*"))
 		}
 		rows = append(rows, []string{mark, s.ID, s.Updated.Format("02/01 15:04"), humanGB(int64(len(s.Messages))), ui.Muted(s.Title)})
 	}

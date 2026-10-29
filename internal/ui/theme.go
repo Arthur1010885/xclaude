@@ -4,6 +4,7 @@ package ui
 import (
 	"fmt"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 )
@@ -18,8 +19,40 @@ type Theme struct {
 // T é o tema global.
 var T = &Theme{Enabled: true, TrueColor: true, Aurora: [2]string{"#8B5CF6", "#22D3EE"}}
 
+// Compat liga glifos ASCII para terminais sem cobertura Unicode completa
+// (console antigo do Windows com fontes como Consolas).
+var Compat bool
+
+// G devolve o glifo Unicode, ou a alternativa ASCII em modo compatibilidade.
+func G(unicode, ascii string) string {
+	if Compat {
+		return ascii
+	}
+	return unicode
+}
+
+func initCompat() {
+	// XCLAUDE_ASCII=1 força glifos ASCII (útil em terminais exóticos).
+	if os.Getenv("XCLAUDE_ASCII") != "" {
+		Compat = true
+		return
+	}
+	if runtime.GOOS != "windows" {
+		Compat = false
+		return
+	}
+	// Windows Terminal, VS Code e afins têm cobertura Unicode completa.
+	if os.Getenv("WT_SESSION") != "" || os.Getenv("TERM_PROGRAM") != "" ||
+		strings.Contains(strings.ToLower(os.Getenv("TERM")), "xterm") {
+		Compat = false
+		return
+	}
+	Compat = true
+}
+
 // InitTheme configura o tema conforme o terminal.
 func InitTheme(noColor bool) {
+	initCompat()
 	if os.Getenv("NO_COLOR") != "" || noColor {
 		T.Enabled = false
 		return

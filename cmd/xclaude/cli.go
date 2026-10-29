@@ -43,9 +43,9 @@ func runDoctor() {
 	fmt.Println()
 
 	check := func(ok bool, label, detail string) {
-		icon := ui.OK("✓")
+		icon := ui.OK(ui.G("✓", "ok"))
 		if !ok {
-			icon = ui.Err("✗")
+			icon = ui.Err(ui.G("✗", "x"))
 		}
 		fmt.Printf("  %s %-28s %s\n", icon, ui.Paint(ui.HexText, label), ui.Muted(detail))
 	}
@@ -138,7 +138,7 @@ func runModels() {
 		for _, m := range installed {
 			mark := " "
 			if m.Name == cfg.Model {
-				mark = ui.OK("●")
+				mark = ui.OK(ui.G("●", "*"))
 			}
 			rows = append(rows, []string{mark, ui.Paint(ui.HexText, m.Name), humanGB(m.Size), m.Details.ParameterSize, m.Details.QuantizationLevel})
 		}
@@ -152,7 +152,7 @@ func runModels() {
 	for _, e := range models.Catalog {
 		mark := " "
 		if e.Name == rec.Name {
-			mark = ui.Accent2("★")
+			mark = ui.Accent2(ui.G("★", "*"))
 		}
 		state := ui.Faint("—")
 		if ollama.HasModel(installed, e.Name) {
@@ -182,7 +182,7 @@ func runPull(args []string) {
 
 func pullModel(client *ollama.Client, name string) {
 	fmt.Println()
-	fmt.Println("  " + ui.Accent("↓ ") + "baixando " + ui.Paint(ui.HexText, name))
+	fmt.Println("  " + ui.Accent(ui.G("↓ ", ">> ")) + "baixando " + ui.Paint(ui.HexText, name))
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
 	defer cancel()
 
@@ -197,10 +197,10 @@ func pullModel(client *ollama.Client, name string) {
 			pct := int(float64(st.Completed) / float64(st.Total) * 100)
 			bar := tokens.Bar(pct, 100, 26)
 			fmt.Printf("\r\x1b[2K  %s %s %3d%%  %s / %s  %s",
-				ui.Accent("⠿"), ui.Paint(ui.HexAccent2, bar), pct,
+				ui.Accent(ui.G("⠿", "*")), ui.Paint(ui.HexAccent2, bar), pct,
 				humanGB(st.Completed), humanGB(st.Total), ui.Faint(st.Status))
 		} else {
-			fmt.Printf("\r\x1b[2K  %s %s", ui.Accent("⠿"), ui.Muted(st.Status))
+			fmt.Printf("\r\x1b[2K  %s %s", ui.Accent(ui.G("⠿", "*")), ui.Muted(st.Status))
 		}
 	})
 	fmt.Print("\r\x1b[2K")
@@ -208,7 +208,7 @@ func pullModel(client *ollama.Client, name string) {
 		fmt.Println("  " + ui.Err("falhou: "+err.Error()))
 		return
 	}
-	fmt.Println("  " + ui.OK("✓ ") + ui.Paint(ui.HexText, name) + ui.Faint(fmt.Sprintf("  pronto em %.1fs", time.Since(started).Seconds())))
+	fmt.Println("  " + ui.OK(ui.G("✓ ", "ok ")) + ui.Paint(ui.HexText, name) + ui.Faint(fmt.Sprintf("  pronto em %.1fs", time.Since(started).Seconds())))
 	fmt.Println("  " + ui.Faint("ative com: /model "+name))
 	fmt.Println()
 }
@@ -276,7 +276,7 @@ func runSkills(args []string) {
 			fmt.Println("  " + ui.Err(err.Error()))
 			return
 		}
-		fmt.Println("  " + ui.OK("✓ ") + "skill criada em " + path)
+		fmt.Println("  " + ui.OK(ui.G("✓ ", "ok ")) + "skill criada em " + path)
 		fmt.Println("  " + ui.Faint("edite o arquivo e ela aparece automaticamente na próxima sessão"))
 
 	case "path":
@@ -288,7 +288,7 @@ func runSkills(args []string) {
 			fmt.Println("  " + ui.Err(err.Error()))
 			return
 		}
-		fmt.Printf("  %s %d skills instaladas em %s\n", ui.OK("✓"), n, config.SkillsDir())
+		fmt.Printf("  %s %d skills instaladas em %s\n", ui.OK(ui.G("✓", "ok")), n, config.SkillsDir())
 
 	default:
 		fmt.Println("  uso: xclaude skills [list|show <nome>|new <nome>|path|seed]")
@@ -340,6 +340,6 @@ Descreva em 2 linhas o objetivo do projeto.
 		fmt.Println("  " + ui.Err(err.Error()))
 		return
 	}
-	fmt.Println("  " + ui.OK("✓ ") + "criado " + path)
+	fmt.Println("  " + ui.OK(ui.G("✓ ", "ok ")) + "criado " + path)
 	fmt.Println("  " + ui.Faint("preencha as seções: o agente passa a respeitar essas regras"))
 }

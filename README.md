@@ -20,6 +20,8 @@ de API, sem telemetria — e sem precisar de GPU.
 
 O mascote é o **Xico**, que aparece na abertura, pisca enquanto você conversa e se despede no fim.
 
+![Abertura do xClaude no terminal](assets/banner.png)
+
 [![Go](https://img.shields.io/badge/Go-1.23+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-8B5CF6)](LICENSE)
 [![Ollama](https://img.shields.io/badge/Ollama-local-22D3EE)](https://ollama.com)
@@ -51,6 +53,8 @@ locais:
 - **Memória do projeto** — o `XCLAUDE.md` na raiz é lido em toda sessão (crie com `xclaude init`).
 - **Modo script** — `xclaude -p "resuma o diff"` imprime a resposta e sai, ideal para pipes e CI.
 - **Zero dependências** — só a biblioteca padrão do Go. Um binário, sem instalação, sem `npm install`.
+
+![Edição de arquivo com diff e confirmação](assets/demo.png)
 
 ## Instalação
 
@@ -236,6 +240,15 @@ Dica para economizar processador: mantenha `num_thread` igual aos núcleos físi
 | `permission_mode` | `ask`, `auto` ou `yolo` |
 | `compact_at` | fração da janela que dispara a compactação automática |
 | `allow` / `deny` | listas de ferramentas sempre liberadas ou sempre bloqueadas |
+
+### Variáveis de ambiente
+
+| Variável | Efeito |
+|---|---|
+| `XCLAUDE_HOME` | troca a pasta de estado (padrão `~/.xclaude`) |
+| `XCLAUDE_ASCII=1` | usa glifos ASCII no lugar de símbolos Unicode (terminais antigos) |
+| `NO_COLOR=1` | desliga as cores |
+| `OLLAMA_HOST` | endereço alternativo do Ollama, se você não usar `--host` |
 
 ## Arquitetura
 

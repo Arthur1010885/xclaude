@@ -144,7 +144,7 @@ func (a *Agent) Run(ctx context.Context, input string) error {
 					}
 					gotFirst = true
 					if a.Cfg.ShowThinking && !a.Raw {
-						fmt.Fprint(os.Stdout, "  "+ui.Faint("∴ "))
+						fmt.Fprint(os.Stdout, "  "+ui.Faint(ui.G("∴ ", ".. ")))
 					}
 				}
 				thinking.WriteString(ch.Message.Thinking)
@@ -297,11 +297,11 @@ func (a *Agent) renderTodos() {
 	for _, t := range a.Env.Todos {
 		switch t.Status {
 		case "done":
-			b.WriteString("  " + ui.OK("☑ ") + ui.Faint(t.Content) + "\n")
+			b.WriteString("  " + ui.OK(ui.G("☑ ", "[x] ")) + ui.Faint(t.Content) + "\n")
 		case "in_progress":
-			b.WriteString("  " + ui.Warn("◐ ") + ui.Paint(ui.HexText, t.Content) + "\n")
+			b.WriteString("  " + ui.Warn(ui.G("◐ ", "[~] ")) + ui.Paint(ui.HexText, t.Content) + "\n")
 		default:
-			b.WriteString("  " + ui.Faint("☐ "+t.Content) + "\n")
+			b.WriteString("  " + ui.Faint(ui.G("☐ ", "[ ] ")+t.Content) + "\n")
 		}
 	}
 	fmt.Fprint(os.Stdout, b.String())

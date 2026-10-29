@@ -56,14 +56,34 @@ var mascotHappy = []string{
 //
 //	"idle" | "blink" | "happy"
 func Mascot(expr string) []string {
+	var art []string
 	switch expr {
 	case "blink":
-		return mascotBlink
+		art = mascotBlink
 	case "happy":
-		return mascotHappy
+		art = mascotHappy
 	default:
-		return mascotOpen
+		art = mascotOpen
 	}
+	if !Compat {
+		return art
+	}
+	out := make([]string, len(art))
+	for i, line := range art {
+		out[i] = asciiArt(line)
+	}
+	return out
+}
+
+// asciiArt troca os glifos decorativos por equivalentes ASCII.
+func asciiArt(line string) string {
+	repl := strings.NewReplacer(
+		"✦", "+", "✧", "+", "✶", "*",
+		"‿", "_", "◡", "_",
+		"●", "O", "▬", "-",
+		"│", "|",
+	)
+	return repl.Replace(line)
 }
 
 // MascotWidth é a largura visual da arte.
@@ -104,6 +124,18 @@ func renderMascotLine(line string, row, total int) string {
 		run = run[:0]
 	}
 	for _, r := range line {
+		if Compat {
+			switch r {
+			case '✦', '✧', '✶':
+				r = '+'
+			case '‿', '◡':
+				r = '_'
+			case '●', '▬':
+				r = 'O'
+			case '│':
+				r = '|'
+			}
+		}
 		if len(run) > 0 && classOf(r) != classOf(run[0]) {
 			flush()
 		}
@@ -115,13 +147,13 @@ func renderMascotLine(line string, row, total int) string {
 
 func classOf(r rune) int {
 	switch r {
-	case '●', '▬':
+	case '●', '▬', 'O':
 		return 1
-	case '‿', '◡':
+	case '‿', '◡', '_':
 		return 2
-	case '✦', '✧', '✶':
+	case '✦', '✧', '✶', '+', '*':
 		return 3
-	case '│':
+	case '│', '|':
 		return 4
 	default:
 		return 0
